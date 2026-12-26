@@ -44,7 +44,6 @@ public class OwlEventPoller {
     private final MessageRepository messageRepository;
     private final MessageSseService sseService;
     private final TaskScheduler taskScheduler;
-    private final CollectorHealth collectorHealth;
 
     @Value("${owl.collect.poll-interval-ms}")
     private long intervalMs;
@@ -85,14 +84,12 @@ public class OwlEventPoller {
                 log.warn("[OWL] 수집서버에 연결할 수 없습니다 - {}", e.getMessage());
             }
             connected = false;
-            collectorHealth.record(false);
             return;
         }
         if (!Boolean.TRUE.equals(connected)) {
             log.info("[OWL] 수집서버에 연결되었습니다.");
         }
         connected = true;
-        collectorHealth.record(true);
 
         try {
             // 새 건이 없으면(빈 목록이거나 전부 이미 저장된 건) 아무것도 남기지 않는다.

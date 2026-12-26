@@ -6,7 +6,6 @@ import { cn } from '@/shared/ui'
 import { Index } from './AdminRack'
 import type { ServerCard as ApiCard } from './api'
 import { overview } from './data'
-import { CollectorHealthBadge } from './CollectorHealthBadge'
 import { admin } from './state'
 import { CARD, hms, LIGHT, NONE, or } from './view'
 
@@ -150,7 +149,7 @@ export const ServerStatus = memo(function ServerStatus() {
           <StatusCount label="장애" count={counts?.fail ?? null} color={LIGHT.FAIL} />
         </div>
         {/* 갱신 — Neutral-200, B5 */}
-        <div className="flex items-center gap-4"><CollectorHealthBadge /><span className="font-['Roboto',sans-serif] text-b5 text-neutral-200">갱신 {hms(data?.lastSync)}</span></div>
+        <span className="font-['Roboto',sans-serif] text-b5 text-neutral-200">갱신 {hms(data?.lastSync)}</span>
       </div>
       {/* 카드 — 한 줄 5칸, 가로·세로 사이 8 (사용자 10-22), 그 아래 8 띄워 범례 (피그마) */}
       <div className="flex flex-col items-start gap-2 self-stretch">
@@ -169,4 +168,3 @@ export const ServerStatus = memo(function ServerStatus() {
     </section>
   )
 })
-
