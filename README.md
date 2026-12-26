@@ -22,7 +22,23 @@ flowchart LR
 
 이벤트 수신 여부와 외부 시스템의 연결 상태를 구분하고, 상태 변경 시점과 최근 점검 시점을 관리자 화면에 제공하는 방식으로 운영 가시성을 개선했습니다.
 
-> 최신 업무 구현의 설명은 포트폴리오용으로 요약했습니다. 이 저장소는 공개용 소스 스냅샷이며, 최신 사내 원본과 동일하다는 의미는 아닙니다.
+**2026.12 코드 갱신** — 실제 개발 원본에서 상황전파 연결 상태 관리 변경을 선별 반영했습니다.
+
+- [OwlEventPoller.java](modules/owl-web/src/main/java/com/eseict/ulsan/owlweb/ingest/OwlEventPoller.java) — 외부 조회 결과마다 연결 상태 기록
+- [OwlConnectionStatus.java](modules/owl-web/src/main/java/com/eseict/ulsan/owlweb/ingest/OwlConnectionStatus.java) — 불변 레코드와 `volatile`로 현재 상태·변경 시각·점검 시각을 함께 제공
+- [OwlStatusController.java](modules/owl-web/src/main/java/com/eseict/ulsan/owlweb/ingest/OwlStatusController.java) — 연결 상태 조회 API
+
+```mermaid
+flowchart LR
+    A[외부 이벤트 폴링] --> B{연결 결과}
+    B -->|성공| C[연결 상태 기록]
+    B -->|실패| D[미연결 상태 기록]
+    C --> E[불변 상태 스냅샷]
+    D --> E
+    E --> F[상태 조회 API]
+```
+
+서버 자원 표기 유틸리티 [HostSizes.java](modules/server/src/main/java/com/eseict/ulsan/server/collector/HostSizes.java)도 실제 원본에서 선별했습니다. 해당 유틸리티의 최신 호출부·화면과 기타 모듈은 이번 갱신에 포함되지 않았습니다.
 
 ## 담당 역할
 

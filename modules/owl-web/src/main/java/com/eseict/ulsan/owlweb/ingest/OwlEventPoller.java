@@ -23,11 +23,12 @@ import org.springframework.stereotype.Component;
  * 연계모듈(owl) 주기 폴링.
  *
  * <p>{@code owl.collect.poll-interval-ms} 주기로 owl 에 부엉이 메시지를 요청한다. owl 은
- * 5분마다 조회해 둔 최근 목록을 통째로 응답하고(중복 제거를 하지 않는다) 대부분은 이미 적재된
+ * 10초마다 조회해 둔 최근 목록을 통째로 응답하고(중복 제거를 하지 않는다) 대부분은 이미 적재된
  * 건이므로, <b>받은 목록의 키를 한 번에 조회해 신규만 추려낸 뒤</b> 그 건들만 저장·push 한다.
  *
  * <p>저장은 건별 트랜잭션이라 한 건 실패가 나머지에 영향을 주지 않고, 커밋된 건만
  * SSE 로 나간다. owl 연결 실패는 처음 한 번만, 다시 붙으면 한 번만 로그를 남긴다.
+ * 연결 상태는 매번 {@link OwlConnectionStatus} 에 남겨 {@code GET /owl/status} 로 보여 준다.
  * {@code owl.collect.enabled=false} 면 비활성.
  *
  * <p>기동 점검 로그(StartupCheck) 뒤에 찍히도록 기동 완료 이벤트에서 폴링을 시작한다.
@@ -44,6 +45,7 @@ public class OwlEventPoller {
     private final MessageRepository messageRepository;
     private final MessageSseService sseService;
     private final TaskScheduler taskScheduler;
+    private final OwlConnectionStatus status;
 
     @Value("${owl.collect.poll-interval-ms}")
     private long intervalMs;
@@ -84,12 +86,14 @@ public class OwlEventPoller {
                 log.warn("[OWL] 수집서버에 연결할 수 없습니다 - {}", e.getMessage());
             }
             connected = false;
+            status.record(false);
             return;
         }
         if (!Boolean.TRUE.equals(connected)) {
             log.info("[OWL] 수집서버에 연결되었습니다.");
         }
         connected = true;
+        status.record(true);
 
         try {
             // 새 건이 없으면(빈 목록이거나 전부 이미 저장된 건) 아무것도 남기지 않는다.
