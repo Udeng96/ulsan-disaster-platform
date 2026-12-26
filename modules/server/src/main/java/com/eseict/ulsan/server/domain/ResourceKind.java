@@ -5,7 +5,7 @@ package com.eseict.ulsan.server.domain;
  * 기준(warnPct·failPct)은 사용률 %. warn 이상 노랑, fail 이상 빨강. 기준이 null 이면 판정하지 않는다(항상 파랑).
  */
 public enum ResourceKind {
-    // 서버 (마스터 확정 2026-10-01)
+    // 서버
     SYSTEM_DISK("시스템디스크", 85.0, 95.0),
     MEMORY("메모리", 80.0, 90.0),
     CPU("CPU", 70.0, 90.0),
@@ -15,7 +15,7 @@ public enum ResourceKind {
     LOG_SSD("로그SSD", 85.0, 95.0),
     SESSION("세션", null, null),            // 기준 정하기 전 — 항상 파랑
     // 스위치
-    LOAD("CPU", null, null),                // 1분 부하. 코어 수 확인 전이라 % 없음 — 항상 파랑
+    LOAD("부하", null, null),               // 1분 부하. 코어 수 확인 전이라 % 없음 — 항상 파랑
     PORT_USAGE("포트", null, null),         // 꽂힌 포트 비율 — 항상 파랑
     BANDWIDTH("대역폭", 80.0, 90.0);
 

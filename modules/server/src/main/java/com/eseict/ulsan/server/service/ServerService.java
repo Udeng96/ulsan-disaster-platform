@@ -82,14 +82,14 @@ public class ServerService {
         DbStats.Throughput thru = db == null ? null : db.throughput();
         String connText = conn == null ? null : conn.text(), thruText = thru == null ? null : thru.text();
         Verdict connVerdict = conn == null ? null : conn.verdict();
-        HostDetail h = db == null ? hostLive.detail(host).orElse(null) : null;   // 3번 말고 (사용자 10-16 공통 규칙)
+        HostDetail h = db == null ? hostLive.detail(host).orElse(null) : null;
         if (h != null) {
             connText = h.connectionText(); connVerdict = h.connectionVerdict(); thruText = h.throughputText();
             if (h.lastText() != null) { lastText = h.lastText(); lastVerdict = h.lastVerdict(); }
         }
         return new ServerDetailResponse(s.getSeq(), s.getHost(), s.isHostConfirmed(), s.getName(), s.getShortName(), s.getIp(),
                 s.getNetworkName(), s.getMeasureMode().name(), j.overall(), j.overall().label(), j.uptimeText(),
-                j.resources().stream().map(ResourceResponse::from).toList(),
+                restartedAt(snap), j.resources().stream().map(ResourceResponse::from).toList(),
                 s.getKeyMetricLabel(), j.keyMetric().value(), j.keyMetric().aux(), j.keyMetric().verdict(),
                 lastText, lastVerdict,
                 connText, connVerdict, thruText,
@@ -97,7 +97,13 @@ public class ServerService {
                 j.staleness(), j.reasons(), LedgerResponse.from(s), SpecResponse.from(s, spec));
     }
 
-    /** 3번 데이터베이스 — 연결 상대 · 처리량(모듈별 무엇이 들어왔나) · 마지막 저장. 다른 서버는 404. */
+    /** 읽은 시각 − 가동 시간. 읽을 때마다 몇 초씩 흔들리지 않게 분으로 자른다. */
+    static Instant restartedAt(Snapshot snap) {
+        if (snap == null || snap.collectedAt() == null || snap.uptimeDays() == null) return null;
+        return snap.collectedAt().minusSeconds(Math.round(snap.uptimeDays() * 86400)).truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
+    }
+
+    /** DB 통계 조회. 데이터가 없으면 404. */
     public DbStats dbStats(String host) {
         byHost(host);
         return dbStats.stats(host).orElseThrow(() -> new NotFoundException("DB 통계는 " + host + " 에 없음"));

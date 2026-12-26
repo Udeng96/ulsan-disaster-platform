@@ -40,6 +40,24 @@ flowchart LR
 
 서버 자원 표기 유틸리티 [HostSizes.java](modules/server/src/main/java/com/eseict/ulsan/server/collector/HostSizes.java)도 실제 원본에서 선별했습니다. 해당 유틸리티의 최신 호출부·화면과 기타 모듈은 이번 갱신에 포함되지 않았습니다.
 
+### 운영 상태와 재시작 시각 계산
+
+수집 시각과 가동 시간을 함께 활용해 재시작 시각을 계산합니다. 분 단위로 절삭해 조회마다 몇 초씩 값이 흔들리지 않도록 했고 가동 시간이 없으면 null로 처리합니다.
+
+- [ServerService.java](modules/server/src/main/java/com/eseict/ulsan/server/service/ServerService.java) — 재시작 시각 계산과 상세 응답
+- [ServerDetailResponse.java](modules/server/src/main/java/com/eseict/ulsan/server/dto/ServerDetailResponse.java) — 운영 상세 조회 DTO
+- [RestartedAtTest.java](modules/server/src/test/java/com/eseict/ulsan/server/service/RestartedAtTest.java) — 계산과 미수신 값 처리 테스트
+- [PumpHeader.tsx](modules/dashboard/source-review/refactor-v2/src/app/wall/menus/pump/PumpHeader.tsx) — 전체 요약과 선택된 시설 표시를 분리하는 최신 화면 원본 선별본 (운영 설비 자료 제외)
+- [CAP XML 검증 및 저장 코드](modules/cap) — 재난 메시지 XML의 필수 값 검증, 외부 엔티티 차단, 순번 기반 파일 보관 일부 (연계·송수신 설정 제외)
+
+```mermaid
+flowchart LR
+  A[서버 상태 수집] --> B[수집 시각·가동 시간]
+  B --> C[재시작 시각 계산]
+  C --> D[분 단위 값]
+  D --> E[상세 조회 DTO]
+```
+
 ## 담당 역할
 
 | 구분 | 담당 범위 |
