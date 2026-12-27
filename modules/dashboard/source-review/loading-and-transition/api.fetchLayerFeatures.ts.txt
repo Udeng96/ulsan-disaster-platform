@@ -1,0 +1,2 @@
+// 실제 최신 원본에서 조회 함수만 발췌. 전체 API 파일과 쓰기 기능 제외.
+export const fetchLayerFeatures = (code: string, signal?: AbortSignal) => request<LayerFeature[]>('gis', `/layers/${encodeURIComponent(code)}/features`, { signal, timeoutMs: 30_000 })

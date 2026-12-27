@@ -1,0 +1,12 @@
+const SETTLE_MS = 1500
+function useSettled(station: PumpTab, overMap: boolean) {
+  const [at, setAt] = useState<PumpTab | null>(overMap ? null : station)
+  // 지도 보기가 아니면 바로 (그리는 중에 맞춘다 — 한 번 비었다 다시 그리지 않게)
+  if (!overMap && at !== station) setAt(station)
+  useEffect(() => {
+    if (!overMap || at === station) return
+    const t = window.setTimeout(() => setAt(station), SETTLE_MS)
+    return () => window.clearTimeout(t)
+  }, [station, overMap, at])
+  return at === station
+}
