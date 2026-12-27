@@ -7,10 +7,7 @@ import java.util.Map;
  * 값 중복 감지 — 같은 시각에 <b>서로 다른 관측소</b>가 같은 {@code hpga}/{@code tpga} 를
  * 보내는 경우를 찾는다.
  *
- * <p>실데이터에서 <b>NGV 와 NGT 가 매초 소수점 8자리까지 일치</b>하는 것을 확인했다
- * (2026-08-24 화면 기록, 관측된 8개 시각 전건). NGV 는 1축(Y)이라 수평 2성분 합성({@code hpga})
- * 도 3성분({@code tpga})도 자체 산출할 수 없어, 업체가 같은 가상시설0714인 NGT 값을 채워 보내는
- * 것으로 의심된다. 업체 확인 대기 중.
+ * <p>실제 현장 관측 기록과 장비 식별 정보는 공개 검토본에서 제외했다.
  *
  * <p><b>찾기만 한다.</b> 세는 것은 {@link RealtimeStats}, 버릴지는 호출부가
  * {@code earthquake.realtime.drop-duplicates} 로 정한다.
