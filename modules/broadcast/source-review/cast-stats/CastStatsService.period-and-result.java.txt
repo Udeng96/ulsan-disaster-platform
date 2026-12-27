@@ -1,0 +1,92 @@
+// 실제 원본 메서드 발췌: 기간 구간 생성 및 결과 분류. 전체 클래스 아님.
+    /** 기간 칸과 범위. 키 형식은 unit 마다 2026 / 2026-01 / 2026-11-01. */
+    record Period(String unit, String from, String to, LocalDateTime start, LocalDateTime end, List<String> keys,
+                  String sqlFormat) {
+
+        /** 화면 로그용 이름. */
+        String label() {
+            return switch (unit) {
+                case "year" -> "연별";
+                case "month" -> "월별";
+                default -> "일별";
+            } + " " + from + "~" + to;
+        }
+    }
+
+    /** 칸 수 상한. 넘으면 잘못된 요청. */
+    static final int MAX_YEARS = 50;
+    static final int MAX_MONTHS = 120;
+    static final int MAX_DAYS = 366;
+
+    /**
+     * from·to 를 unit 형식으로 읽는다. 안 주면 연별 = 2026 ~ 올해, 월별 = 올해 1~12월, 일별 = 이번 달 1일~말일.
+     *
+     * @throws IllegalArgumentException 형식이 틀리거나 from > to 이거나 칸이 너무 많을 때
+     */
+    static Period period(String unit, String from, String to, LocalDate today) {
+        try {
+            switch (unit) {
+                case "year" -> {
+                    int a = from != null ? Integer.parseInt(from) : 2026;
+                    int b = to != null ? Integer.parseInt(to) : Math.max(today.getYear(), a);
+                    check(a <= b, b - a + 1 <= MAX_YEARS, MAX_YEARS + "년");
+                    List<String> keys = new ArrayList<>();
+                    for (int y = a; y <= b; y++) {
+                        keys.add(String.valueOf(y));
+                    }
+                    return new Period(unit, String.valueOf(a), String.valueOf(b), LocalDate.of(a, 1, 1).atStartOfDay(),
+                            LocalDate.of(b + 1, 1, 1).atStartOfDay(), keys, "YYYY");
+                }
+                case "month" -> {
+                    YearMonth a = from != null ? YearMonth.parse(from) : YearMonth.of(today.getYear(), 1);
+                    YearMonth b = to != null ? YearMonth.parse(to) : YearMonth.of(a.getYear(), 12);
+                    check(!a.isAfter(b), a.plusMonths(MAX_MONTHS - 1).compareTo(b) >= 0, MAX_MONTHS + "개월");
+                    List<String> keys = new ArrayList<>();
+                    for (YearMonth m = a; !m.isAfter(b); m = m.plusMonths(1)) {
+                        keys.add(m.toString());
+                    }
+                    return new Period(unit, a.toString(), b.toString(), a.atDay(1).atStartOfDay(),
+                            b.plusMonths(1).atDay(1).atStartOfDay(), keys, "YYYY-MM");
+                }
+                case "day" -> {
+                    LocalDate a = from != null ? LocalDate.parse(from) : today.withDayOfMonth(1);
+                    LocalDate b = to != null ? LocalDate.parse(to) : YearMonth.from(a).atEndOfMonth();
+                    check(!a.isAfter(b), !a.plusDays(MAX_DAYS - 1).isBefore(b), MAX_DAYS + "일");
+                    List<String> keys = new ArrayList<>();
+                    for (LocalDate d = a; !d.isAfter(b); d = d.plusDays(1)) {
+                        keys.add(d.toString());
+                    }
+                    return new Period(unit, a.toString(), b.toString(), a.atStartOfDay(), b.plusDays(1).atStartOfDay(),
+                            keys, "YYYY-MM-DD");
+                }
+                default -> throw new IllegalArgumentException("unit 은 year, month, day 중 하나입니다");
+            }
+        } catch (NumberFormatException | DateTimeParseException e) {
+            throw new IllegalArgumentException("from·to 형식이 unit 과 맞지 않습니다 (year=2026, month=2026-01, day=2026-11-01)");
+        }
+    }
+
+    private static void check(boolean ordered, boolean withinLimit, String limit) {
+        if (!ordered) {
+            throw new IllegalArgumentException("from 이 to 보다 늦습니다");
+        }
+        if (!withinLimit) {
+            throw new IllegalArgumentException("한 번에 " + limit + "까지 고를 수 있습니다");
+        }
+    }
+
+
+    /** 보낸 이력과 같은 전광판 판정. 0 SUCCESS · 1 PARTIAL · 2 FAILED · 3 BLOCKED · 4 PENDING. */
+    static int signboardResult(int total, int ok, int fail, int blocked) {
+        if (total == 0) {
+            return 4;
+        }
+        if (fail == 0 && ok == 0 && blocked > 0) {
+            return 3;
+        }
+        if (fail == 0) {
+            return 0;
+        }
+        return ok == 0 ? 2 : 1;
+    }
+

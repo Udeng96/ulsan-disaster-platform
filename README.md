@@ -167,3 +167,11 @@ flowchart TB
 | 실시간 통신 | SSE |
 | 빌드 | Gradle, Maven, pnpm |
 | 테스트 | 백엔드 단위 테스트, Vitest, Playwright |
+
+## 추가 코드 사례: 예보와 통계·이력 처리
+
+- [기상 예보 누락 보완](modules/weather/source-review/grid-observation): null 값 덮어쓰기 방지, 초기 발표로 당일 최고·최저값 보완, 테스트 코드.
+- [송출 통계](modules/broadcast/source-review/cast-stats): 기간 구간 생성 및 결과 분류, 응답 DTO.
+- [단계 변화 이력](modules/slope/source-review/area-event-history): 구간 경계의 중복 이벤트 방지 및 조회 필터.
+
+기존 공개 모듈과 별도 보관한 원본 선별본입니다. 운영용 전체 소스 동기화가 아닙니다.
